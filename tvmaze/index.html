@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Search TVmaze for shows, ratings, schedules, and episode details.">
+  <title>TVmaze Show Finder</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #17233b;
+      background: #f3f6fb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body { margin: 0; min-height: 100vh; }
+
+    .page {
+      width: min(940px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 48px 0;
+    }
+
+    .intro { margin-bottom: 28px; }
+    .eyebrow { color: #5268b2; font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 8px 0; font-size: clamp(2rem, 5vw, 3rem); }
+    .intro p, .muted { color: #59667d; line-height: 1.6; }
+
+    .search-panel, .details, .result-card {
+      border: 1px solid #dfe5ef;
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 8px 28px rgb(34 52 84 / 6%);
+    }
+
+    .search-panel { padding: 22px; }
+    label { display: block; margin-bottom: 8px; font-weight: 650; }
+    .search-row { display: flex; gap: 10px; }
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 14px;
+      border: 1px solid #bcc7d9;
+      border-radius: 9px;
+      color: inherit;
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      border-radius: 9px;
+      background: #465fc2;
+      color: #fff;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 650;
+      padding: 12px 18px;
+    }
+
+    button:hover { background: #354ba5; }
+    button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #91a5ff; outline-offset: 3px; }
+    button:disabled { cursor: wait; opacity: .7; }
+    .status { min-height: 1.5em; margin: 14px 2px 0; color: #59667d; }
+    .status.error { color: #a72c38; }
+    .results-section { margin-top: 30px; }
+    h2 { font-size: 1.25rem; }
+    .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+
+    .result-card {
+      width: 100%;
+      padding: 16px;
+      color: inherit;
+      text-align: left;
+      transition: border-color .15s, transform .15s;
+    }
+
+    .result-card:hover { border-color: #9aa9e1; transform: translateY(-2px); }
+    .result-card[aria-pressed="true"] { border-color: #465fc2; box-shadow: 0 0 0 2px #465fc2; }
+    .result-card strong { display: block; margin-bottom: 6px; font-size: 1.05rem; }
+    .result-card span { display: block; color: #59667d; font-size: .9rem; font-weight: 400; line-height: 1.5; }
+
+    .details { margin-top: 22px; padding: 24px; }
+    .details[hidden] { display: none; }
+    .details-header { display: flex; align-items: flex-start; gap: 20px; }
+    .poster { width: 130px; max-height: 190px; border-radius: 9px; object-fit: cover; }
+    .details h2 { margin: 0 0 8px; font-size: 1.7rem; }
+    .details dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin: 22px 0; }
+    .details dl div { min-width: 0; }
+    dt { color: #59667d; font-size: .82rem; }
+    dd { margin: 4px 0 0; font-weight: 650; line-height: 1.45; overflow-wrap: anywhere; }
+    .summary { color: #39465e; line-height: 1.7; }
+    .tvmaze-link, footer a { color: #354ba5; font-weight: 650; }
+    footer { margin-top: 34px; color: #59667d; font-size: .9rem; }
+
+    @media (max-width: 560px) {
+      .page { padding-top: 30px; }
+      .search-row, .details-header { flex-direction: column; }
+      .search-row button { width: 100%; }
+      .poster { width: 105px; }
+      .details { padding: 18px; }
+    }
+  </style>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="intro">
+      <span class="eyebrow">TV and streaming guide</span>
+      <h1>TVmaze Show Finder</h1>
+      <p>Search for a show to see its rating, airtime, runtime, and more.</p>
+    </header>
+
+    <section class="search-panel" aria-label="Search shows">
+      <form id="search-form">
+        <label for="show-query">Show name</label>
+        <div class="search-row">
+          <input id="show-query" name="query" type="search" maxlength="120"
+                 placeholder="For example, The Office" autocomplete="off" required>
+          <button id="search-button" type="submit">Search shows</button>
+        </div>
+      </form>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- app.js fills these sections with TVmaze search results and show details. -->
+    <section class="results-section" aria-labelledby="results-heading">
+      <h2 id="results-heading">Search results</h2>
+      <div id="results" class="results"></div>
+    </section>
+
+    <section id="show-details" class="details" aria-live="polite" hidden></section>
+
+    <footer>
+      Show information is provided by
+      <a href="https://www.tvmaze.com/" target="_blank" rel="noopener noreferrer">TVmaze</a>.
+      Schedule times use the timezone supplied by TVmaze when available.
+    </footer>
+  </main>
+</body>
+</html>
